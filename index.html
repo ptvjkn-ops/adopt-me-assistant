@@ -1,1 +1,161 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adopt Me Royal Egg Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#ffe0f0,#d9eaff);
+  color:#333;
+}
+.container{
+  max-width:650px;margin:20px auto;
+  background:white;padding:24px;
+  border-radius:22px;
+  box-shadow:0 8px 30px #8884;
+}
+h1{text-align:center;color:#e45b9c}
+.subtitle{text-align:center;color:#777}
+.card{
+  background:#fff3f8;
+  padding:16px;margin:15px 0;
+  border-radius:14px;
+}
+input,button{
+  width:100%;padding:12px;
+  margin-top:8px;border-radius:9px;
+  font-size:16px;
+}
+input{border:1px solid #ddd}
+button{
+  border:0;background:#ec70a8;
+  color:white;font-weight:bold;cursor:pointer;
+}
+button.secondary{background:#778bdc}
+button.delete{background:#d65c5c}
+.stat{font-size:24px;font-weight:bold;color:#dc6099}
+.task{display:flex;align-items:center;gap:10px;margin:10px 0}
+.task input{width:auto;margin:0}
+#tasks{margin-top:12px}
+.small{font-size:12px;color:#777}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🥚 Adopt Me Assistant</h1>
+<p class="subtitle">Your Royal Egg progress tracker</p>
+
+<div class="card">
+<h2>🥚 Egg inventory</h2>
+<input id="eggName" placeholder="Egg name (e.g. Royal Egg)">
+<button onclick="addEgg()">Add egg</button>
+<div id="eggList"></div>
+</div>
+
+<div class="card">
+<h2>📋 Task tracker</h2>
+<input id="taskName" placeholder="Enter a task">
+<button onclick="addTask()">Add task</button>
+<div id="tasks"></div>
+</div>
+
+<div class="card">
+<h2>📊 Progress</h2>
+<p>Eggs recorded: <span class="stat" id="eggCount">0</span></p>
+<p>Tasks completed: <span class="stat" id="doneCount">0</span></p>
+<p>Tasks remaining: <span class="stat" id="remainingCount">0</span></p>
+</div>
+
+<button class="secondary" onclick="resetData()">Reset all data</button>
+<p class="small">Progress is saved in this browser on this device.</p>
+</div>
+
+<script>
+let eggs=JSON.parse(localStorage.getItem("eggs")||"[]");
+let tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+
+function save(){
+ localStorage.setItem("eggs",JSON.stringify(eggs));
+ localStorage.setItem("tasks",JSON.stringify(tasks));
+ render();
+}
+
+function addEgg(){
+ let value=document.getElementById("eggName").value.trim();
+ if(!value)return alert("Enter an egg name first");
+ eggs.push(value);
+ document.getElementById("eggName").value="";
+ save();
+}
+
+function addTask(){
+ let value=document.getElementById("taskName").value.trim();
+ if(!value)return alert("Enter a task first");
+ tasks.push({name:value,done:false});
+ document.getElementById("taskName").value="";
+ save();
+}
+
+function toggleTask(index){
+ tasks[index].done=!tasks[index].done;
+ save();
+}
+
+function removeEgg(index){
+ eggs.splice(index,1);
+ save();
+}
+
+function removeTask(index){
+ tasks.splice(index,1);
+ save();
+}
+
+function resetData(){
+ if(confirm("Delete all your saved progress?")){
+  eggs=[];
+  tasks=[];
+  save();
+ }
+}
+
+function render(){
+ document.getElementById("eggList").innerHTML=
+ eggs.map((egg,i)=>`
+ <div class="task">
+ <span>🥚 ${escapeHTML(egg)}</span>
+ <button class="delete" style="width:auto;margin-left:auto" onclick="removeEgg(${i})">Remove</button>
+ </div>`).join("");
+
+ document.getElementById("tasks").innerHTML=
+ tasks.map((task,i)=>`
+ <div class="task">
+ <input type="checkbox" ${task.done?"checked":""}
+ onchange="toggleTask(${i})">
+ <span>${escapeHTML(task.name)}</span>
+ <button class="delete" style="width:auto;margin-left:auto"
+ onclick="removeTask(${i})">X</button>
+ </div>`).join("");
+
+ let done=tasks.filter(t=>t.done).length;
+ document.getElementById("eggCount").textContent=eggs.length;
+ document.getElementById("doneCount").textContent=done;
+ document.getElementById("remainingCount").textContent=tasks.length-done;
+}
+
+function escapeHTML(value){
+ return value.replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+render();
+</script>
+</body>
+</html>
