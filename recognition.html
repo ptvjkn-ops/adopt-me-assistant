@@ -1,1 +1,114 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adopt Me Visual Recognition</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #fce7f3;
+  padding: 20px;
+  color: #333;
+}
+main {
+  max-width: 650px;
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 18px;
+}
+h1 { color: #d94f91; }
+button {
+  background: #df639d;
+  color: white;
+  border: 0;
+  padding: 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+input { margin-top: 12px; }
+#preview {
+  max-width: 100%;
+  margin-top: 15px;
+  border-radius: 12px;
+  display: none;
+}
+.result {
+  padding: 12px;
+  background: #fff0f6;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>🔍 Visual Recognition Bot</h1>
+<p>Upload an Adopt Me screenshot to inspect visible information.</p>
+
+<input type="file" id="imageInput" accept="image/*">
+
+<img id="preview" alt="Screenshot preview">
+
+<button onclick="analyse()">Analyse screenshot</button>
+
+<div class="result">
+<h3>Recognition results</h3>
+<p id="status">Waiting for screenshot...</p>
+<p id="egg">Egg: Not detected</p>
+<p id="task">Task: Not detected</p>
+<p id="confidence">Confidence: Not available</p>
+</div>
+</main>
+
+<script>
+let selectedImage = null;
+
+const input = document.getElementById("imageInput");
+
+input.addEventListener("change", function() {
+  selectedImage = this.files[0];
+
+  if (!selectedImage) return;
+
+  const preview = document.getElementById("preview");
+  preview.src = URL.createObjectURL(selectedImage);
+  preview.style.display = "block";
+
+  document.getElementById("status").textContent =
+    "Screenshot loaded. Ready to analyse.";
+
+  document.getElementById("egg").textContent =
+    "Egg: Waiting for analysis";
+
+  document.getElementById("task").textContent =
+    "Task: Waiting for analysis";
+});
+
+function analyse() {
+  if (!selectedImage) {
+    alert("Please upload a screenshot first.");
+    return;
+  }
+
+  document.getElementById("status").textContent =
+    "Screenshot loaded successfully.";
+
+  document.getElementById("egg").textContent =
+    "Egg: Image ready for recognition";
+
+  document.getElementById("task").textContent =
+    "Task: Image ready for recognition";
+
+  document.getElementById("confidence").textContent =
+    "Confidence: Not calculated yet";
+
+  alert("Image loaded! OCR recognition will be added in the next upgrade.");
+}
+</script>
+</body>
+</html>
+
