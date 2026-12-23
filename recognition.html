@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Adopt Me Visual Recognition</title>
+
+<title>Adopt Me Royal Egg Assistant</title>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
@@ -15,6 +15,7 @@ body {
   padding: 18px;
   color: #333;
 }
+
 main {
   max-width: 650px;
   margin: 20px auto;
@@ -23,7 +24,12 @@ main {
   border-radius: 20px;
   box-shadow: 0 5px 25px #8884;
 }
-h1 { color: #d94f91; }
+
+h1 {
+  color: #d94f91;
+  text-align: center;
+}
+
 button {
   width: 100%;
   padding: 13px;
@@ -36,8 +42,16 @@ button {
   font-size: 16px;
   cursor: pointer;
 }
-button:disabled { opacity: .5; }
-input { margin: 12px 0; }
+
+button:disabled {
+  opacity: .5;
+}
+
+input {
+  margin: 12px 0;
+  max-width: 100%;
+}
+
 #preview {
   width: 100%;
   max-height: 350px;
@@ -45,6 +59,7 @@ input { margin: 12px 0; }
   display: none;
   border-radius: 12px;
 }
+
 .card {
   background: #fff1f7;
   padding: 14px;
@@ -52,6 +67,7 @@ input { margin: 12px 0; }
   margin-top: 15px;
   overflow-wrap: anywhere;
 }
+
 #progress {
   height: 12px;
   background: #eee;
@@ -59,24 +75,44 @@ input { margin: 12px 0; }
   overflow: hidden;
   margin-top: 10px;
 }
+
 #bar {
   height: 100%;
   width: 0%;
   background: #df639d;
+  transition: width .2s;
 }
+
 pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.task {
+  padding: 10px;
+  background: white;
+  border-radius: 8px;
+  margin: 7px 0;
 }
 </style>
 </head>
 
 <body>
-<main>
-<h1>🔍 Adopt Me Recognition Bot</h1>
-<p>Upload a Roblox screenshot to read its visible text.</p>
 
-<input type="file" id="imageInput" accept="image/*">
+<main>
+
+<h1>🥚 Adopt Me Royal Egg Assistant</h1>
+
+<p>
+Upload a Roblox screenshot to identify your egg
+and detect its visible tasks.
+</p>
+
+<input
+  type="file"
+  id="imageInput"
+  accept="image/*"
+>
 
 <img id="preview" alt="Screenshot preview">
 
@@ -85,11 +121,11 @@ Analyse screenshot
 </button>
 
 <div id="progress">
-<div id="bar"></div>
+  <div id="bar"></div>
 </div>
 
 <div class="card">
-<h3>Recognition status</h3>
+<h3>🔍 Recognition status</h3>
 <p id="status">Waiting for screenshot...</p>
 </div>
 
@@ -99,8 +135,8 @@ Analyse screenshot
 </div>
 
 <div class="card">
-<h3>📋 Possible tasks</h3>
-<p id="task">Not detected</p>
+<h3>📋 Detected tasks</h3>
+<div id="task">Not detected</div>
 </div>
 
 <div class="card">
@@ -116,6 +152,7 @@ Analyse screenshot
 </main>
 
 <script>
+
 const input = document.getElementById("imageInput");
 const button = document.getElementById("analyseBtn");
 
@@ -123,6 +160,7 @@ let selectedImage = null;
 let worker = null;
 
 input.addEventListener("change", () => {
+
   selectedImage = input.files[0];
 
   if (!selectedImage) return;
@@ -131,6 +169,7 @@ input.addEventListener("change", () => {
     URL.createObjectURL(selectedImage);
 
   document.getElementById("preview").style.display = "block";
+
   button.disabled = false;
 
   document.getElementById("status").textContent =
@@ -139,83 +178,219 @@ input.addEventListener("change", () => {
   document.getElementById("output").textContent =
     "Ready to recognise text.";
 
-  document.getElementById("egg").textContent = "Not detected";
-  document.getElementById("task").textContent = "Not detected";
-  document.getElementById("confidence").textContent = "Not calculated";
+  document.getElementById("egg").textContent =
+    "Not detected";
+
+  document.getElementById("task").textContent =
+    "Not detected";
+
+  document.getElementById("confidence").textContent =
+    "Not calculated";
+
   document.getElementById("bar").style.width = "0%";
+
 });
 
-function findTasks(text) {
-  const words = [
-    "hungry", "thirsty", "sleepy", "bored",
-    "dirty", "sick", "school", "camping",
-    "salon", "pizza", "pool party", "play",
-    "walk", "shower", "hospital", "sleep"
-  ];
 
-  return words.filter(word =>
-    text.toLowerCase().includes(word)
-  );
+// TASK RECOGNITION
+
+function findTasks(text) {
+
+  const taskGroups = {
+
+    "🍔 Hungry": [
+      "hungry", "hunger", "food", "eat"
+    ],
+
+    "🚿 Dirty / Shower": [
+      "dirty", "shower", "bath", "wash"
+    ],
+
+    "💤 Sleepy": [
+      "sleepy", "sleep", "tired", "bed"
+    ],
+
+    "🎾 Play": [
+      "play", "bored", "toy", "park"
+    ],
+
+    "💧 Thirsty": [
+      "thirsty", "thirst", "water", "drink"
+    ],
+
+    "🏥 Sick": [
+      "sick", "hospital", "doctor", "heal"
+    ],
+
+    "🏫 School": [
+      "school", "class"
+    ],
+
+    "🏕️ Camping": [
+      "camping", "camp"
+    ],
+
+    "🍕 Pizza Party": [
+      "pizza"
+    ],
+
+    "💇 Salon": [
+      "salon", "hair"
+    ],
+
+    "🏊 Pool Party": [
+      "pool party", "swimming"
+    ]
+
+  };
+
+  const detected = [];
+  const lowerText = text.toLowerCase();
+
+  for (const [task, keywords] of Object.entries(taskGroups)) {
+
+    if (keywords.some(word => lowerText.includes(word))) {
+      detected.push(task);
+    }
+
+  }
+
+  return detected;
+
 }
 
+
+// DISPLAY TASKS
+
+function displayTasks(tasks) {
+
+  const taskArea = document.getElementById("task");
+
+  if (!tasks.length) {
+    taskArea.textContent =
+      "No task keywords detected. Try a clearer screenshot.";
+    return;
+  }
+
+  taskArea.innerHTML = "";
+
+  tasks.forEach(task => {
+
+    const item = document.createElement("div");
+
+    item.className = "task";
+    item.textContent = "✅ " + task;
+
+    taskArea.appendChild(item);
+
+  });
+
+}
+
+
+// SCREENSHOT ANALYSIS
+
 button.addEventListener("click", async () => {
+
   if (!selectedImage) return;
 
   button.disabled = true;
 
+  document.getElementById("status").textContent =
+    "Starting recognition engine...";
+
+  document.getElementById("bar").style.width = "0%";
+
   try {
-    document.getElementById("status").textContent =
-      "Starting OCR engine...";
 
     if (!window.Tesseract) {
-      throw new Error("OCR library failed to load. Check your internet connection.");
+      throw new Error(
+        "OCR library failed to load. Check your internet connection."
+      );
     }
 
     if (!worker) {
+
       worker = await Tesseract.createWorker("eng", 1, {
+
         logger: message => {
+
           if (message.status === "recognizing text") {
-            const percent = Math.round(message.progress * 100);
-            document.getElementById("bar").style.width = percent + "%";
+
+            const percent =
+              Math.round(message.progress * 100);
+
+            document.getElementById("bar").style.width =
+              percent + "%";
+
             document.getElementById("status").textContent =
               "Reading screenshot: " + percent + "%";
+
           }
+
         }
+
       });
+
     }
 
     const result = await worker.recognize(selectedImage);
 
     const text = result.data.text.trim();
+
     const confidence = result.data.confidence;
+
+    // DISPLAY RECOGNISED TEXT
 
     document.getElementById("output").textContent =
       text || "No readable text found.";
 
+    // DISPLAY CONFIDENCE
+
     document.getElementById("confidence").textContent =
       Math.round(confidence) + "%";
 
+    // DETECT TASKS
+
     const tasks = findTasks(text);
 
-    document.getElementById("task").textContent =
-      tasks.length ? tasks.join(", ") : "No recognised task keywords.";
+    displayTasks(tasks);
 
-    document.getElementById("egg").textContent =
-      /royal egg/i.test(text)
-      ? "Royal Egg text detected"
-      : "No egg name detected";
+    // DETECT EGG
+
+    if (/royal\s*egg/i.test(text)) {
+
+      document.getElementById("egg").textContent =
+        "🥚 Royal Egg detected!";
+
+    } else {
+
+      document.getElementById("egg").textContent =
+        "No egg name detected.";
+
+    }
+
+    // FINISHED
 
     document.getElementById("status").textContent =
-      "Screenshot recognition finished!";
+      "✅ Screenshot recognition finished!";
+
+    document.getElementById("bar").style.width = "100%";
 
   } catch (error) {
+
     document.getElementById("status").textContent =
       "Recognition error: " + error.message;
 
   } finally {
+
     button.disabled = false;
+
   }
+
 });
+
 </script>
+
 </body>
 </html>
